@@ -3,26 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>¡Una sorpresa para ti!</title>
-    <!-- Vinculamos el archivo CSS externo -->
+    <title>Nuestro Viaje Semana a Semana 👶</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <div class="card">
-        <h1 id="titulo">¡Tienes una sorpresa! 🎁</h1>
-        <p id="mensaje">Haz clic en el botón para descubrir la gran noticia...</p>
+    <!-- Pantalla inicial de sorpresa (se oculta al pulsar el botón) -->
+    <section id="pantalla-sorpresa" class="sorpresa-overlay">
+        <div class="card sorpresa-card">
+            <span class="badge">Noticia Especial</span>
+            <h1>¡Tenemos una sorpresa para ti! 🎁</h1>
+            <p>Haz clic en el botón para descubrir lo que está por llegar...</p>
+            <button id="btn-abrir-sorpresa" class="btn-principal">Descubrir sorpresa</button>
+        </div>
+    </section>
 
-        <!-- La foto empieza oculta mediante la clase CSS 'oculto' -->
-        <img id="imagen-bebe" 
-             src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80" 
-             alt="Bebé durmiendo" 
-             class="baby-img oculto">
+    <!-- Contenido principal de la web (oculto al inicio) -->
+    <div id="contenido-principal" class="oculto">
+        
+        <header class="hero">
+            <div class="container">
+                <span class="badge-suave">🎉 ¡La familia crece!</span>
+                <h1>Nuestr@ bichit@ semana a semana</h1>
+                <p class="subtitulo">Un rincón creado con mucho cariño para compartir cada paso con quienes están lejos.</p>
+                
+                <!-- Navegación entre secciones -->
+                <nav class="tabs">
+                    <button class="tab-btn active" data-tab="seccion-semanas">📅 Diario por Semanas</button>
+                    <button class="tab-btn" data-tab="seccion-nombres">✍️ Sugerir Nombres</button>
+                </nav>
+            </div>
+        </header>
 
-        <button id="btn-sorpresa">Descubrir sorpresa</button>
+        <main class="container">
+
+            <!-- SECCIÓN 1: DIARIO POR SEMANAS -->
+            <section id="seccion-semanas" class="tab-content active">
+                
+                <!-- Selector de semanas -->
+                <div class="selector-container">
+                    <div class="selector-header">
+                        <h2>Selecciona una semana</h2>
+                        <select id="select-semana" aria-label="Elegir semana"></select>
+                    </div>
+                    <div id="botones-semanas" class="pills-semanas">
+                        <!-- Se generan automáticamente desde index.js -->
+                    </div>
+                </div>
+
+                <!-- Ficha de detalle de la semana seleccionada -->
+                <article id="ficha-semana" class="card ficha-card">
+                    <div class="ficha-top">
+                        <div>
+                            <span id="semana-numero" class="semana-tag">Semana 12</span>
+                            <h2 id="semana-titulo">Título de la semana</h2>
+                            <p id="semana-fecha" class="fecha-texto">Fecha</p>
+                        </div>
+                        <div id="semana-tamano" class="tamano-box">
+                            🍋 Tamaño aprox.
+                        </div>
+                    </div>
+
+                    <p id="semana-descripcion" class="descripcion-texto"></p>
+
+                    <!-- Galería de fotos -->
+                    <div id="galeria-fotos" class="galeria-grid"></div>
+
+                    <!-- Vídeo opcional (si la semana tiene enlace de YouTube) -->
+                    <div id="contenedor-video" class="video-wrapper oculto">
+                        <h3>🎥 Vídeo de esta semana</h3>
+                        <div class="video-responsive">
+                            <iframe id="iframe-video" src="" title="Vídeo de la semana" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- SECCIÓN 2: SUGERENCIAS DE NOMBRES -->
+            <section id="seccion-nombres" class="tab-content oculto">
+                <div class="nombres-layout">
+                    
+                    <!-- Formulario para familiares -->
+                    <div class="card">
+                        <h2>💌 Propón un nombre</h2>
+                        <p class="texto-suave">¿Cómo te gustaría que se llamara? Déjanos tu propuesta y el motivo.</p>
+                        
+                        <form id="form-nombres" class="formulario">
+                            <div class="campo">
+                                <label for="familiar-nombre">Tu nombre (ej. Abuela Carmen, Tío Luis)</label>
+                                <input type="text" id="familiar-nombre" placeholder="Escribe tu nombre..." required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="bebe-nombre">Nombre sugerido para el bebé</label>
+                                <input type="text" id="bebe-nombre" placeholder="Ej. Mateo, Sofía, Alex..." required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="bebe-motivo">¿Por qué te gusta? (opcional)</label>
+                                <textarea id="bebe-motivo" rows="3" placeholder="Significado, recuerdo especial..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-principal full-width">Enviar sugerencia ✨</button>
+                        </form>
+                        <p id="aviso-guardado" class="aviso-ok oculto">¡Gracias! Tu sugerencia se ha añadido a la lista.</p>
+                    </div>
+
+                    <!-- Lista de nombres sugeridos -->
+                    <div class="card">
+                        <div class="lista-header">
+                            <h2>🍼 Ideas de la familia</h2>
+                            <span id="contador-nombres" class="badge-suave">0 ideas</span>
+                        </div>
+                        <div id="lista-nombres" class="lista-sugerencias">
+                            <!-- Se rellena desde index.js -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>Hecho con amor para nuestra familia, estén donde estén ❤️</p>
+        </footer>
     </div>
 
-    <!-- Vinculamos el archivo JavaScript externo -->
     <script src="index.js"></script>
 </body>
 </html>
