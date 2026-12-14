@@ -1,5 +1,20 @@
 // =========================================================================
-// 1. DATOS DEL EMBARAZO (Edita aquí cada semana y haz commit en GitHub)
+// 1. CONFIGURACIÓN DE SUPABASE
+// =========================================================================
+const SUPABASE_URL = "https://ceysbtllhojtcbrchchm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_NZfnLawI1QLaYP-0eZ9xQA_t_YUgKlB"; // La clave sb_publishable_... de API Keys
+
+const TABLA_NOMBRES = "sugerencias_nombres";
+const TABLA_VOTOS = "votos_genero";
+
+const headersSupabase = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+    "Content-Type": "application/json"
+};
+
+// =========================================================================
+// 2. DATOS DEL EMBARAZO (Edita aquí cada semana y haz commit en GitHub)
 // =========================================================================
 // Consejo para fotos: crea una carpeta llamada "fotos" en tu repo de GitHub
 // y pon rutas como "fotos/semana12-eco.jpg".
@@ -51,15 +66,18 @@ const datosSemanas = [
     }
 ];
 
-// Sugerencias iniciales de ejemplo (las nuevas se suman desde el formulario)
-const sugerenciasIniciales = [
-    { autor: "Papá y Mamá", nombre: "Sofía / Mateo", motivo: "¡Queremos escuchar vuestras ideas!" }
-];
-
 // =========================================================================
-// 2. LÓGICA DE LA APLICACIÓN
+// 3. LÓGICA DE LA APLICACIÓN
 // =========================================================================
 document.addEventListener("DOMContentLoaded", () => {
+
+    // Función auxiliar para evitar inyección de HTML en textos enviados por usuarios
+    function escaparHTML(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
     // --- A. Pantalla sorpresa inicial ---
     const pantallaSorpresa = document.getElementById("pantalla-sorpresa");
     const contenidoPrincipal = document.getElementById("contenido-principal");
@@ -91,13 +109,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function cargarControlesSemanas() {
         datosSemanas.forEach((item, index) => {
-            // Opción en el desplegable
             const option = document.createElement("option");
             option.value = index;
             option.textContent = `Semana ${item.semana} - ${item.titulo}`;
             selectSemana.appendChild(option);
 
-            // Botón píldora
             const pill = document.createElement("button");
             pill.className = "pill-btn";
             pill.textContent = `Sem. ${item.semana}`;
@@ -106,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
             contenedorPills.appendChild(pill);
         });
 
-        // Mostrar por defecto la última semana registrada
         const ultimaSemanaIndex = datosSemanas.length - 1;
         mostrarSemana(ultimaSemanaIndex);
     }
@@ -115,33 +130,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = datosSemanas[index];
         if (!data) return;
 
-        // Actualizar selector y botones activos
         selectSemana.value = index;
         document.querySelectorAll(".pill-btn").forEach((btn, i) => {
             btn.classList.toggle("active", i === Number(index));
         });
 
-        // Rellenar textos
         document.getElementById("semana-numero").textContent = `Semana ${data.semana}`;
         document.getElementById("semana-titulo").textContent = data.titulo;
         document.getElementById("semana-fecha").textContent = data.fecha;
         document.getElementById("semana-tamano").textContent = data.tamano;
         document.getElementById("semana-descripcion").textContent = data.descripcion;
 
-        // Rellenar galería de fotos
         const galeria = document.getElementById("galeria-fotos");
         galeria.innerHTML = "";
         data.fotos.forEach(foto => {
             const figure = document.createElement("figure");
             figure.className = "foto-item";
             figure.innerHTML = `
-                <img src="${foto.url}" alt="${foto.pie}" loading="lazy">
-                <figcaption>${foto.pie}</figcaption>
+                <img src="${foto.url}" alt="${escaparHTML(foto.pie)}" loading="lazy">
+                <figcaption>${escaparHTML(foto.pie)}</figcaption>
             `;
             galeria.appendChild(figure);
         });
 
-        // Mostrar u ocultar vídeo
         const contenedorVideo = document.getElementById("contenedor-video");
         const iframeVideo = document.getElementById("iframe-video");
         if (data.videoUrl && data.videoUrl.trim() !== "") {
@@ -159,22 +170,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cargarControlesSemanas();
 
-    // --- D. Sugerencias de nombres ---
-    // NOTA: Actualmente guarda en localStorage del navegador.
-    // Para que todos los familiares vean las sugerencias de los demás en tiempo real,
-    // aquí es donde conectarías Firebase Firestore o Supabase.
+    // --- D. Sugerencias de nombres con Supabase ---
     const formNombres = document.getElementById("form-nombres");
     const listaNombresEl = document.getElementById("lista-nombres");
     const contadorNombresEl = document.getElementById("contador-nombres");
     const avisoGuardado = document.getElementById("aviso-guardado");
+    const btnEnviarNombre = formNombres.querySelector("button[type='submit']");
 
-    let sugerencias = JSON.parse(localStorage.getItem("sugerencias_bebe")) || sugerenciasIniciales;
+    async function cargarSugerencias() {
+        try {
+            const res = await fetch(
+                `${SUPABASE_URL}/rest/v1/${TABLA_NOMBRES}?select=id,autor,nombre,motivo,created_at&order=created_at.desc`,
+                { headers: headersSupabase }
+            );
+            if (!res.ok) throw new Error("No se pudieron cargar las sugerencias");
+            const sugerencias = await res.json();
+            renderizarSugerencias(sugerencias);
+        } catch (err) {
+            console.error(err);
+            listaNombresEl.innerHTML = `<p class="texto-suave">No se han podido cargar las ideas ahora mismo.</p>`;
+        }
+    }
 
-    function renderizarSugerencias() {
+    function renderizarSugerencias(sugerencias) {
         listaNombresEl.innerHTML = "";
         contadorNombresEl.textContent = `${sugerencias.length} ${sugerencias.length === 1 ? "idea" : "ideas"}`;
 
-        sugerencias.slice().reverse().forEach(item => {
+        if (sugerencias.length === 0) {
+            listaNombresEl.innerHTML = `<p class="texto-suave">Aún no hay sugerencias. ¡Sé el primero en proponer un nombre!</p>`;
+            return;
+        }
+
+        sugerencias.forEach(item => {
             const div = document.createElement("div");
             div.className = "sugerencia-item";
             div.innerHTML = `
@@ -188,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    formNombres.addEventListener("submit", (e) => {
+    formNombres.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const autor = document.getElementById("familiar-nombre").value.trim();
@@ -197,22 +224,126 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!autor || !nombre) return;
 
-        sugerencias.push({ autor, nombre, motivo });
-        localStorage.setItem("sugerencias_bebe", JSON.stringify(sugerencias));
+        btnEnviarNombre.disabled = true;
+        btnEnviarNombre.textContent = "Enviando...";
 
-        renderizarSugerencias();
-        formNombres.reset();
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLA_NOMBRES}`, {
+                method: "POST",
+                headers: {
+                    ...headersSupabase,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({ autor, nombre, motivo: motivo || null })
+            });
 
-        avisoGuardado.classList.remove("oculto");
-        setTimeout(() => avisoGuardado.classList.add("oculto"), 3500);
+            if (!res.ok) throw new Error("Error al guardar la sugerencia");
+
+            formNombres.reset();
+            await cargarSugerencias();
+
+            avisoGuardado.classList.remove("oculto");
+            setTimeout(() => avisoGuardado.classList.add("oculto"), 3500);
+        } catch (err) {
+            console.error(err);
+            alert("No se pudo enviar la sugerencia. Revisa tu Publishable key y los permisos RLS en Supabase.");
+        } finally {
+            btnEnviarNombre.disabled = false;
+            btnEnviarNombre.textContent = "Enviar sugerencia ✨";
+        }
     });
 
-    // Función básica de seguridad para evitar inyección de HTML en los comentarios
-    function escaparHTML(texto) {
-        const div = document.createElement("div");
-        div.textContent = texto;
-        return div.innerHTML;
+    // --- E. Quiniela Niño o Niña con Supabase ---
+    const formVotos = document.getElementById("form-votos");
+    const listaVotosEl = document.getElementById("lista-votos");
+    const contadorVotosEl = document.getElementById("contador-votos");
+    const totalNinoEl = document.getElementById("total-nino");
+    const totalNinaEl = document.getElementById("total-nina");
+    const avisoVoto = document.getElementById("aviso-voto");
+    const btnEnviarVoto = formVotos.querySelector("button[type='submit']");
+
+    async function cargarVotos() {
+        try {
+            const res = await fetch(
+                `${SUPABASE_URL}/rest/v1/${TABLA_VOTOS}?select=id,autor,opcion,created_at&order=created_at.desc`,
+                { headers: headersSupabase }
+            );
+            if (!res.ok) throw new Error("No se pudieron cargar los votos");
+            const votos = await res.json();
+            renderizarVotos(votos);
+        } catch (err) {
+            console.error(err);
+            listaVotosEl.innerHTML = `<p class="texto-suave">No se han podido cargar los votos ahora mismo.</p>`;
+        }
     }
 
-    renderizarSugerencias();
+    function renderizarVotos(votos) {
+        const countNino = votos.filter(v => v.opcion === "nino").length;
+        const countNina = votos.filter(v => v.opcion === "nina").length;
+
+        totalNinoEl.textContent = countNino;
+        totalNinaEl.textContent = countNina;
+        contadorVotosEl.textContent = `${votos.length} ${votos.length === 1 ? "voto" : "votos"}`;
+
+        listaVotosEl.innerHTML = "";
+        if (votos.length === 0) {
+            listaVotosEl.innerHTML = `<p class="texto-suave">Todavía no hay votos. ¡Inaugura la quiniela!</p>`;
+            return;
+        }
+
+        votos.forEach(v => {
+            const esNino = v.opcion === "nino";
+            const div = document.createElement("div");
+            div.className = "sugerencia-item";
+            div.innerHTML = `
+                <div class="sugerencia-top">
+                    <span class="sugerencia-autor"><strong>${escaparHTML(v.autor)}</strong></span>
+                    <span class="voto-badge ${esNino ? "nino" : "nina"}">${esNino ? "👦 Niño" : "👧 Niña"}</span>
+                </div>
+            `;
+            listaVotosEl.appendChild(div);
+        });
+    }
+
+    formVotos.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const autor = document.getElementById("votante-nombre").value.trim();
+        const seleccionada = formVotos.querySelector("input[name='opcion-voto']:checked");
+
+        if (!autor || !seleccionada) return;
+
+        const opcion = seleccionada.value;
+        btnEnviarVoto.disabled = true;
+        btnEnviarVoto.textContent = "Guardando...";
+
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLA_VOTOS}`, {
+                method: "POST",
+                headers: {
+                    ...headersSupabase,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({ autor, opcion })
+            });
+
+            if (!res.ok) throw new Error("Error al guardar el voto");
+
+            formVotos.reset();
+            await cargarVotos();
+
+            avisoVoto.classList.remove("oculto");
+            setTimeout(() => avisoVoto.classList.add("oculto"), 3500);
+        } catch (err) {
+            console.error(err);
+            alert("No se pudo guardar el voto. Revisa tu Publishable key y los permisos RLS en Supabase.");
+        } finally {
+            btnEnviarVoto.disabled = false;
+            btnEnviarVoto.textContent = "Guardar voto";
+        }
+    });
+
+    // Carga inicial de datos desde Supabase
+    cargarSugerencias();
+    cargarVotos();
 });

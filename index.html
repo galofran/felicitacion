@@ -24,13 +24,14 @@
         <header class="hero">
             <div class="container">
                 <span class="badge-suave">🎉 ¡La familia crece!</span>
-                <h1>Nuestr@ bichit@ semana a semana</h1>
+                <h1>Nuestro Embarazo Semana a Semana</h1>
                 <p class="subtitulo">Un rincón creado con mucho cariño para compartir cada paso con quienes están lejos.</p>
                 
                 <!-- Navegación entre secciones -->
                 <nav class="tabs">
                     <button class="tab-btn active" data-tab="seccion-semanas">📅 Diario por Semanas</button>
                     <button class="tab-btn" data-tab="seccion-nombres">✍️ Sugerir Nombres</button>
+                    <button class="tab-btn" data-tab="seccion-quiniela">👶 ¿Niño o Niña?</button>
                 </nav>
             </div>
         </header>
@@ -120,6 +121,65 @@
                         </div>
                     </div>
 
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: QUINIELA NIÑO O NIÑA -->
+            <section id="seccion-quiniela" class="tab-content oculto">
+                <div class="card quiniela-resumen">
+                    <h2>¿Qué creéis que será? 🎲</h2>
+                    <p class="texto-suave">Registra tu apuesta y mira cómo va el marcador familiar.</p>
+
+                    <div class="marcador-grid">
+                        <div class="marcador-box nino">
+                            <span class="marcador-label">👦 Equipo Niño</span>
+                            <strong id="total-nino" class="marcador-numero">0</strong>
+                        </div>
+                        <div class="marcador-box nina">
+                            <span class="marcador-label">👧 Equipo Niña</span>
+                            <strong id="total-nina" class="marcador-numero">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nombres-layout">
+                    <div class="card">
+                        <h3>Registrar mi voto</h3>
+                        <p class="texto-suave">Elige tu opción y deja tu nombre para que quede guardado.</p>
+                        <form id="form-votos" class="formulario">
+                            <div class="campo">
+                                <label for="votante-nombre">Tu nombre</label>
+                                <input type="text" id="votante-nombre" placeholder="Ej. Tía Elena, Abuelo Paco..." required>
+                            </div>
+
+                            <div class="campo">
+                                <label>Tu elección</label>
+                                <div class="opciones-voto">
+                                    <label class="opcion-radio">
+                                        <input type="radio" name="opcion-voto" value="nino" required>
+                                        <span>👦 Niño</span>
+                                    </label>
+                                    <label class="opcion-radio">
+                                        <input type="radio" name="opcion-voto" value="nina" required>
+                                        <span>👧 Niña</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-principal full-width">Guardar voto</button>
+                        </form>
+                        <p id="aviso-voto" class="aviso-ok oculto">¡Voto registrado! Gracias por participar.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="lista-header">
+                            <h3>Quién ha votado qué</h3>
+                            <span id="contador-votos" class="badge-suave">0 votos</span>
+                        </div>
+                        <div id="lista-votos" class="lista-sugerencias">
+                            <!-- Se rellena desde index.js -->
+                        </div>
+                    </div>
                 </div>
             </section>
 
