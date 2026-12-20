@@ -537,7 +537,7 @@ select {
 
 footer {
     text-align: center;
-    padding: 34px 18px;
+    padding: 34px 0px;
     color: var(--texto-gris);
     font-size: 14px;
 }
@@ -679,3 +679,63 @@ footer { color: #654380; }
     .marcador-label { font-size: 14px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } }
+
+/* Inicio Dulces sueños: conserva la ilustración original */
+.container { max-width: 1260px; }
+.hero .badge-suave { font-family: 'Playfair Display',serif; font-size: 19px; font-style: italic; letter-spacing: 0; }
+.tabs { flex-wrap: wrap; justify-content: center; }
+.progreso-card { display:grid; grid-template-columns: 1fr 2fr 1fr; align-items:center; gap:24px; margin-bottom:20px; }
+.progreso-info h2 { margin:4px 0; font-size:clamp(22px,2.4vw,32px); }
+.progreso-info.cuenta { border-left:1px solid #e1d4ec; padding-left:20px; }
+.progreso-centro .lista-header { gap:8px; font-size:14px; }
+.progreso-pista { height:16px; border-radius:20px; background:#e6d9f3; margin:12px 0 8px; }
+#progreso-relleno { height:100%; border-radius:20px; background:linear-gradient(90deg,#c7a6df,#795399); position:relative; }
+#progreso-relleno span { position:absolute; right:-8px; top:-7px; color:#795399; background:#fffafd; border:2px solid #c7a6df; border-radius:50%; width:30px; height:30px; text-align:center; font-size:21px; line-height:25px; }
+.inicio-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); gap:18px; align-items:start; }
+.inicio-grid .card { padding:20px; min-width:0; }
+.inicio-grid h2 { font-size:22px; }
+.equipos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:18px 0; }
+.equipos .marcador-box { padding:12px 5px; display:flex; flex-direction:column; gap:5px; align-items:center; font-size:12px; text-align:center; }
+.equipos b { font-size:24px; }
+.mascota { font-size:32px; }
+.enlace-btn { border:0; background:transparent; color:#694487; font:inherit; font-size:13px; font-weight:800; cursor:pointer; padding:6px; }
+.timeline { margin-top:20px; }
+.timeline-item { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; position:relative; padding-bottom:24px; }
+.timeline-item:not(:last-child)::before { content:''; position:absolute; left:25px; top:48px; bottom:0; width:2px; background:#d8c5e8; }
+.timeline-semana { position:relative; align-self:start; background:#eee2f6; border-radius:50%; width:52px; height:52px; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:11px; color:#654380; }
+.timeline-semana b { font-size:19px; line-height:1; }
+.timeline-cuerpo h3 { font-size:19px; margin:0 0 4px; }
+.timeline-cuerpo small,.progreso-card small { color:#6c587d; }
+.timeline-cuerpo p { margin:9px 0; font-size:14px; }
+.timeline-fotos { display:flex; flex-wrap:wrap; gap:8px; }
+.timeline-fotos img { width: min(100%,160px); height:112px; object-fit:cover; border:5px solid white; border-radius:10px; box-shadow:0 3px 8px #48265f25; }
+.nombre-resumen { display:flex; gap:9px; border-bottom:1px solid #e8dcef; padding:12px 0; overflow-wrap:anywhere; }
+.nombre-resumen strong { font-family:'Playfair Display',serif; color:#48265f; font-size:18px; }
+.nombre-resumen small { display:block; color:#6c587d; }
+.nombre-resumen p { font-size:12px; margin:4px 0; }
+.estrella-nombre { color:#a66b19; font-size:22px; }
+.inicio-nombres .btn-principal,.inicio-quiniela .btn-principal { margin-top:14px; font-size:13px; padding:10px; }
+.familia-chip { display:inline-block; padding:10px 15px; margin:6px; border-radius:24px; background:#eee2f6; color:#48265f; overflow-wrap:anywhere; }
+@media(max-width:1000px){ .inicio-grid { grid-template-columns:1fr 2fr; } .inicio-nombres { grid-column:1/-1; } }
+@media(max-width:650px){ .inicio-grid { grid-template-columns:1fr; } .inicio-diario { grid-row:1; } .inicio-nombres { grid-column:auto; } .progreso-card { grid-template-columns:1fr 1fr; gap:12px; } .progreso-centro { grid-column:1/-1; grid-row:2; } .progreso-info.cuenta { padding-left:10px; } .tabs .tab-btn { padding:9px 10px; font-size:12px; } .inicio-grid .card { padding:16px; } }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+
+.footer-dulces {
+    width: 100%;
+    margin-top: 40px;
+    overflow: hidden;
+    line-height: 0;
+}
+
+.footer-dulces img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 15%
+    );
+}

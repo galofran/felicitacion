@@ -21,6 +21,8 @@ const headersSupabase = {
 // Consejo para vídeos: sube el vídeo a YouTube en modo "Oculto" y pega la URL
 // en formato embed: "https://www.youtube.com/embed/ID_DEL_VIDEO"
 
+// Fecha prevista de parto confirmada, formato AAAA-MM-DD. Vacía = estimación desde el diario.
+const FECHA_PREVISTA_PARTO = "";
 const datosSemanas = [
     {
         semana: 8,
@@ -169,6 +171,50 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     cargarControlesSemanas();
+    const el = id => document.getElementById(id);
+    const ir = tab => document.querySelector(`.tab-btn[data-tab="${tab}"]`).click();
+    document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+    const ultima = Math.max(0, ...datosSemanas.map(d => d.semana));
+    function actualizarProgreso() {
+        let semana = ultima, dias = Math.max(0, (40 - ultima) * 7), exacta = false;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(FECHA_PREVISTA_PARTO)) {
+            const fecha = new Date(FECHA_PREVISTA_PARTO + 'T00:00:00');
+            if (!isNaN(fecha) && fecha.toLocaleDateString('sv-SE') === FECHA_PREVISTA_PARTO) {
+                const hoy = new Date();
+                const diferencia = Date.UTC(fecha.getFullYear(),fecha.getMonth(),fecha.getDate()) - Date.UTC(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+                dias = Math.max(0, Math.round(diferencia / 86400000));
+                semana = Math.max(0, Math.min(40, Math.floor((280 - diferencia / 86400000) / 7)));
+                exacta = true;
+                el('inicio-fecha').textContent = 'Fecha prevista: ' + fecha.toLocaleDateString('es-ES');
+            }
+        }
+        const pct = Math.round(Math.max(0,Math.min(100, exacta ? (280-dias)/280*100 : semana/40*100)));
+        el('progreso-origen').textContent = exacta ? 'Semana actual estimada' : 'Última semana registrada';
+        el('inicio-semana').textContent = `Semana ${semana}`;
+        el('inicio-trimestre').textContent = semana < 14 ? 'Primer trimestre' : semana < 28 ? 'Segundo trimestre' : 'Tercer trimestre';
+        el('inicio-fraccion').textContent = `${semana} de 40 semanas`;
+        el('inicio-porcentaje').textContent = `${pct} % completado`;
+        el('progreso-relleno').style.width = pct + '%';
+        el('progreso-pista').setAttribute('aria-valuenow',pct);
+        el('inicio-dias').textContent = `${dias} días`;
+        if (!exacta) el('inicio-fecha').textContent = 'Estimación desde la última entrada';
+    }
+    actualizarProgreso();
+    setInterval(actualizarProgreso,60000);
+    [...datosSemanas].sort((a,b)=>b.semana-a.semana).forEach(d => {
+        const item = document.createElement('article'); item.className = 'timeline-item';
+        item.innerHTML = `<span class="timeline-semana">Sem.<b>${d.semana}</b></span><div class="timeline-cuerpo"><h3>${escaparHTML(d.titulo)}</h3><small>${escaparHTML(d.fecha)}</small><p>${escaparHTML(d.descripcion)}</p><div class="timeline-fotos"></div><button class="enlace-btn">Ver recuerdo completo →</button></div>`;
+        d.fotos.forEach(f => { const img = document.createElement('img'); img.src=f.url; img.alt=f.pie; img.loading='lazy'; item.querySelector('.timeline-fotos').append(img); });
+        item.querySelector('button').addEventListener('click',()=>{ mostrarSemana(datosSemanas.indexOf(d)); ir('seccion-semanas'); });
+        el('inicio-recuerdos').append(item);
+    });
+    let autoresNombres = null, autoresVotos = null;
+    function renderFamilia() {
+        const destino = el('familia-participantes'); destino.replaceChildren();
+        const autores = [...new Set([...(autoresNombres || []), ...(autoresVotos || [])].map(a=>String(a||'').trim()).filter(Boolean))];
+        const aviso = document.createElement('p'); aviso.className='texto-suave'; aviso.textContent = autoresNombres === null || autoresVotos === null ? 'Datos parciales o pendientes de cargar.' : `${autores.length} nombres de participantes registrados.`; destino.append(aviso);
+        autores.forEach(a=>{const b=document.createElement('span'); b.className='familia-chip'; b.textContent='♡ '+a; destino.append(b);});
+    }
 
     // --- D. Sugerencias de nombres con Supabase ---
     const formNombres = document.getElementById("form-nombres");
@@ -189,10 +235,15 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             console.error(err);
             listaNombresEl.innerHTML = `<p class="texto-suave">No se han podido cargar las ideas ahora mismo.</p>`;
+            el("inicio-lista-nombres").textContent = "No se pudieron cargar las ideas."; autoresNombres=null; renderFamilia();
         }
     }
 
     function renderizarSugerencias(sugerencias) {
+        autoresNombres = sugerencias.map(x=>x.autor); renderFamilia();
+        const resumen = el('inicio-lista-nombres'); resumen.replaceChildren();
+        if (!sugerencias.length) resumen.textContent = 'Todavía no hay propuestas.';
+        sugerencias.slice(0,5).forEach(x=>{const div=document.createElement('div'); div.className='nombre-resumen'; div.innerHTML=`<span class="estrella-nombre">☆</span><div><strong>${escaparHTML(x.nombre)}</strong><small>Por: ${escaparHTML(x.autor)}</small>${x.motivo ? `<p>${escaparHTML(x.motivo)}</p>` : ''}</div>`; resumen.append(div);});
         listaNombresEl.innerHTML = "";
         contadorNombresEl.textContent = `${sugerencias.length} ${sugerencias.length === 1 ? "idea" : "ideas"}`;
 
@@ -274,6 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             console.error(err);
             listaVotosEl.innerHTML = `<p class="texto-suave">No se han podido cargar los votos ahora mismo.</p>`;
+            el("inicio-votos-estado").textContent="No se pudieron cargar los votos."; ["inicio-nino","inicio-nina","inicio-pnino","inicio-pnina"].forEach(id=>el(id).textContent="—"); autoresVotos=null; renderFamilia();
         }
     }
 
@@ -281,6 +333,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const countNino = votos.filter(v => v.opcion === "nino").length;
         const countNina = votos.filter(v => v.opcion === "nina").length;
 
+        autoresVotos = votos.map(x=>x.autor); renderFamilia();
+        const total = countNino + countNina;
+        const pn = total ? Math.round(countNino / total * 100) : 0;
+        el('inicio-nino').textContent = `${countNino} votos`;
+        el('inicio-nina').textContent = `${countNina} votos`;
+        el('inicio-pnino').textContent = total ? `${pn}%` : '—';
+        el('inicio-pnina').textContent = total ? `${100-pn}%` : '—';
+        el('inicio-votos-estado').textContent = total ? `${total} votos registrados` : '¡Sé el primero en votar!';
         totalNinoEl.textContent = countNino;
         totalNinaEl.textContent = countNina;
         contadorVotosEl.textContent = `${votos.length} ${votos.length === 1 ? "voto" : "votos"}`;

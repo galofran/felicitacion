@@ -20,6 +20,7 @@
             <button id="btn-abrir-sorpresa" class="btn-principal">Descubrir sorpresa</button>
         </div>
     </section>
+    
 
     <!-- Contenido principal de la web (oculto al inicio) -->
     <div id="contenido-principal" class="oculto">
@@ -32,17 +33,32 @@
                 
                 <!-- Navegación entre secciones -->
                 <nav class="tabs">
-                    <button class="tab-btn active" data-tab="seccion-semanas">📖 Diario</button>
+                    <button class="tab-btn active" data-tab="seccion-inicio">⌂ Inicio</button>
+                    <button class="tab-btn" data-tab="seccion-semanas">📖 Diario</button>
                     <button class="tab-btn" data-tab="seccion-nombres">♡ Nombres</button>
                     <button class="tab-btn" data-tab="seccion-quiniela">👣 ¿Niño o niña?</button>
+                <button class="tab-btn" data-tab="seccion-familia">♡ Familia</button>
                 </nav>
             </div>
         </header>
 
         <main class="container">
+            <section id="seccion-inicio" class="tab-content active">
+                <div class="card progreso-card">
+                    <div class="progreso-info"><span class="texto-suave" id="progreso-origen">Última semana registrada</span><h2 id="inicio-semana">—</h2><span id="inicio-trimestre"></span></div>
+                    <div class="progreso-centro"><div class="lista-header"><strong>Progreso del embarazo</strong><span id="inicio-fraccion"></span></div><div class="progreso-pista" role="progressbar" aria-label="Progreso del embarazo" aria-valuemin="0" aria-valuemax="100" id="progreso-pista"><div id="progreso-relleno"><span>♡</span></div></div><small id="inicio-porcentaje"></small></div>
+                    <div class="progreso-info cuenta"><span class="texto-suave">Faltan aproximadamente</span><h2 id="inicio-dias">—</h2><small id="inicio-fecha"></small></div>
+                </div>
+                <div class="inicio-grid">
+                    <aside class="card inicio-quiniela"><h2>¿Niño o niña? ♡</h2><p class="texto-suave">¡La familia apuesta!</p><div class="equipos"><div class="marcador-box nino"><span class="mascota">🧸</span><strong>Equipo Niño</strong><span id="inicio-nino">—</span><b id="inicio-pnino">—</b></div><div class="marcador-box nina"><span class="mascota">🐰</span><strong>Equipo Niña</strong><span id="inicio-nina">—</span><b id="inicio-pnina">—</b></div></div><p id="inicio-votos-estado" class="texto-suave" aria-live="polite">Cargando votos…</p><button class="btn-principal full-width" data-ir="seccion-quiniela">Ver apuestas y participar →</button></aside>
+                    <article class="card inicio-diario"><div class="lista-header"><h2>📖 Diario de la familia</h2><button class="enlace-btn" data-ir="seccion-semanas">Ver diario →</button></div><p class="texto-suave">Nuestros recuerdos, semana a semana.</p><div id="inicio-recuerdos" class="timeline"></div></article>
+                    <aside class="card inicio-nombres"><h2>♡ Nombres para el bebé</h2><p class="texto-suave">Propuestas de nuestra familia.</p><div id="inicio-lista-nombres" aria-live="polite">Cargando ideas…</div><button class="btn-principal full-width" data-ir="seccion-nombres">Proponer un nombre +</button></aside>
+                </div>
+            </section>
+            <section id="seccion-familia" class="tab-content oculto"><div class="card"><h2>♡ Nuestra familia</h2><p class="texto-suave">Gracias por acompañarnos en esta aventura.</p><div id="familia-participantes" aria-live="polite">Cargando participantes…</div></div></section>
 
             <!-- SECCIÓN 1: DIARIO POR SEMANAS -->
-            <section id="seccion-semanas" class="tab-content active">
+            <section id="seccion-semanas" class="tab-content oculto">
                 
                 <!-- Selector de semanas -->
                 <div class="selector-container">
@@ -188,8 +204,10 @@
 
         </main>
 
-        <footer>
-            <p>Hecho con amor para nuestra familia, estén donde estén ❤️</p>
+        <footer  class="footer-dulces">
+            <!--<p>Hecho con amor para nuestra familia, estén donde estén ❤️</p>-->
+            <img src="assets/footer-dulces.webp"
+            alt="Dulces sueños, pequeñ@ 💛">
         </footer>
     </div>
 
