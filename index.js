@@ -182,6 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     let autoresNombres = null, autoresVotos = null;
     function renderFamilia() {
+        if (!document.getElementById("familia-participantes")) return;
         const destino = el('familia-participantes'); destino.replaceChildren();
         const autores = [...new Set([...(autoresNombres || []), ...(autoresVotos || [])].map(a=>String(a||'').trim()).filter(Boolean))];
         const aviso = document.createElement('p'); aviso.className='texto-suave'; aviso.textContent = autoresNombres === null || autoresVotos === null ? 'Datos parciales o pendientes de cargar.' : `${autores.length} nombres de participantes registrados.`; destino.append(aviso);
