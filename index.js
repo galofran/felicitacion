@@ -22,7 +22,7 @@ const headersSupabase = {
 // en formato embed: "https://www.youtube.com/embed/ID_DEL_VIDEO"
 
 // Fecha prevista de parto confirmada, formato AAAA-MM-DD. Vacía = estimación desde el diario.
-const FECHA_PREVISTA_PARTO = "";
+const FECHA_PREVISTA_PARTO = "2027-06-25";
 const datosSemanas = [
     {
         semana: 8,
@@ -37,34 +37,6 @@ const datosSemanas = [
             }
         ],
         videoUrl: "" // Déjalo vacío si esa semana no hay vídeo
-    },
-    {
-        semana: 12,
-        titulo: "Primera ecografía importante",
-        fecha: "Noviembre 2026",
-        tamano: "🍋 Como una lima",
-        descripcion: "Ya se mueve muchísimo aunque todavía no lo notemos. Todo va de maravilla y mamá se encuentra cada día con más energía.",
-        fotos: [
-            {
-                url: "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=600&q=80",
-                pie: "Creciendo poco a poco"
-            }
-        ],
-        videoUrl: ""
-    },
-    {
-        semana: 16,
-        titulo: "Ya se empieza a notar la barriguita",
-        fecha: "Diciembre 2026",
-        tamano: "🥑 Como un aguacate",
-        descripcion: "Esta semana compartimos la noticia con toda la familia. ¡Qué ilusión leer vuestros mensajes desde tan lejos!",
-        fotos: [
-            {
-                url: "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=600&q=80",
-                pie: "Semana 16 en familia"
-            }
-        ],
-        videoUrl: ""
     }
 ];
 
@@ -81,14 +53,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // --- A. Pantalla sorpresa inicial ---
-    const pantallaSorpresa = document.getElementById("pantalla-sorpresa");
-    const contenidoPrincipal = document.getElementById("contenido-principal");
-    const btnAbrir = document.getElementById("btn-abrir-sorpresa");
+    //const pantallaSorpresa = document.getElementById("pantalla-sorpresa");
+    //const contenidoPrincipal = document.getElementById("contenido-principal");
+    //const btnAbrir = document.getElementById("btn-abrir-sorpresa");
 
-    btnAbrir.addEventListener("click", () => {
-        pantallaSorpresa.classList.add("oculto");
-        contenidoPrincipal.classList.remove("oculto");
-    });
+    //btnAbrir.addEventListener("click", () => {
+    //    pantallaSorpresa.classList.add("oculto");
+    //    contenidoPrincipal.classList.remove("oculto");
+    //});
 
     // --- B. Navegación por pestañas ---
     const tabBtns = document.querySelectorAll(".tab-btn");
