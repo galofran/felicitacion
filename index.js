@@ -212,29 +212,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderizarSugerencias(sugerencias) {
-        autoresNombres = sugerencias.map(x=>x.autor); renderFamilia();
-        const resumen = el('inicio-lista-nombres'); resumen.replaceChildren();
-        if (!sugerencias.length) resumen.textContent = 'Todavía no hay propuestas.';
-        sugerencias.slice(0,5).forEach(x=>{const div=document.createElement('div'); div.className='nombre-resumen'; div.innerHTML=`<span class="estrella-nombre">☆</span><div><strong>${escaparHTML(x.nombre)}</strong><small>Por: ${escaparHTML(x.autor)}</small>${x.motivo ? `<p>${escaparHTML(x.motivo)}</p>` : ''}</div>`; resumen.append(div);});
-        listaNombresEl.innerHTML = "";
-        contadorNombresEl.textContent = `${sugerencias.length} ${sugerencias.length === 1 ? "idea" : "ideas"}`;
-
-        if (sugerencias.length === 0) {
-            listaNombresEl.innerHTML = `<p class="texto-suave">Aún no hay sugerencias. ¡Sé el primero en proponer un nombre!</p>`;
+        autoresNombres = sugerencias.map(x => x.autor);
+        renderFamilia();
+        const grupos = new Map();
+        for (const item of sugerencias) {
+            const nombre = String(item.nombre || '').trim().replace(/\s+/g, ' ');
+            if (!nombre) continue;
+            const clave = nombre.normalize('NFC').toLocaleLowerCase('es');
+            if (!grupos.has(clave)) grupos.set(clave, { nombre, aportes: [] });
+            grupos.get(clave).aportes.push(item);
+        }
+        const ranking = [...grupos.values()].sort((a,b) => b.aportes.length - a.aportes.length || a.nombre.localeCompare(b.nombre, 'es'));
+        const total = ranking.reduce((n,g) => n + g.aportes.length, 0);
+        const resumen = el('inicio-lista-nombres');
+        resumen.replaceChildren();
+        listaNombresEl.replaceChildren();
+        contadorNombresEl.textContent = `${total} propuestas · ${ranking.length} nombres`;
+        if (!ranking.length) {
+            resumen.textContent = 'Todavía no hay propuestas.';
+            listaNombresEl.textContent = 'Aún no hay sugerencias. ¡Sé el primero en proponer un nombre!';
             return;
         }
-
-        sugerencias.forEach(item => {
-            const div = document.createElement("div");
-            div.className = "sugerencia-item";
-            div.innerHTML = `
-                <div class="sugerencia-top">
-                    <span class="sugerencia-nombre">${escaparHTML(item.nombre)}</span>
-                    <span class="sugerencia-autor">Por: ${escaparHTML(item.autor)}</span>
-                </div>
-                ${item.motivo ? `<p class="sugerencia-motivo">${escaparHTML(item.motivo)}</p>` : ""}
-            `;
-            listaNombresEl.appendChild(div);
+        ranking.forEach((g,i) => {
+            const cantidad = g.aportes.length;
+            const tono = i === 0 ? "oro" : ["rosa", "azul", "verde", "melocoton"][(i-1)%4];
+            const icono = i === 0 ? "♛" : "♡";
+            const tarjeta = document.createElement('details');
+            tarjeta.className = `sugerencia-item ranking-nombre ranking-${tono}`;
+            tarjeta.open = i === 0;
+            tarjeta.innerHTML = `<summary><span class="ranking-titulo"><span class="ranking-nombre-texto">${icono} ${escaparHTML(g.nombre)}</span><span class="ranking-contador">${cantidad} ${cantidad === 1 ? 'propuesta' : 'propuestas'}</span><span class="ranking-flecha" aria-hidden="true">⌄</span></span></summary><div class="ranking-aportes"><small>¿Quién ha elegido este nombre?</small>${g.aportes.map(x => `<div class="ranking-aporte"><strong>${escaparHTML(x.autor || 'Sin nombre')}</strong><p>${x.motivo ? escaparHTML(x.motivo) : 'Sin motivo indicado'}</p></div>`).join('')}</div>`;
+            listaNombresEl.append(tarjeta);
+            if (i < 5) {
+                const div = document.createElement('div');
+                div.className = `nombre-resumen ranking-mini ranking-${tono}`;
+                div.innerHTML = `<span class="ranking-nombre-texto">${icono} ${escaparHTML(g.nombre)}</span><span class="ranking-contador">${cantidad} ${cantidad === 1 ? 'propuesta' : 'propuestas'}</span>`;
+                resumen.append(div);
+            }
         });
     }
 
